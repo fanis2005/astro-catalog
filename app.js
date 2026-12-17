@@ -248,9 +248,13 @@
     return `<span class="alt ${cls}">${a >= 0 ? "+" : ""}${a.toFixed(0)}°</span>`;
   }
 
+  function imgSrc(o) {
+    return `img/${o.id}.jpg${o.id === "ngc2170" ? "?v=20261217c" : ""}`;
+  }
+
   function thumb(o) {
     return el("div", { class: "thumb", title: "открыть детали", onclick: () => openDetail(o) },
-      el("img", { src: `img/${o.id}.jpg`, alt: o.name, onerror: "this.remove()" }),
+      el("img", { src: imgSrc(o), alt: o.name, onerror: "this.remove()" }),
       el("div", { class: "ph", html: `${o.type}<br>${o.constellation}` }),
       el("div", { class: "badge", html: `${o.size}′ · ${o.mag}ᵐ` })
     );
@@ -695,7 +699,7 @@
     const backdrop = el("div", { class: "modal-backdrop", id: "modal-backdrop" });
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
 
-    const img = el("img", { src: `img/${o.id}.jpg`, alt: o.name, onerror: "this.style.display='none'" });
+    const img = el("img", { src: imgSrc(o), alt: o.name, onerror: "this.style.display='none'" });
 
     const modal = el("div", { class: "modal" },
       el("div", { class: "modal-head" },
