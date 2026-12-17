@@ -818,25 +818,40 @@
   }
 
   function renderMonth() {
+    const all = state.month === 0;
     const rows = obj.filter(pass).map((o) => {
-      const mon = monthsFor(o).find((x) => x.m === state.month);
-      return { o, maxAlt: mon.max_alt, hours: mon.hours30 };
+      const ms = monthsFor(o);
+      const mon = all
+        ? ms.reduce((a, b) => (b.max_alt > a.max_alt ? b : a))
+        : ms.find((x) => x.m === state.month);
+      return { o, mon, maxAlt: mon.max_alt, hours: mon.hours30 };
     }).filter((r) => r.maxAlt >= 25).sort((a, b) => b.hours - a.hours || b.maxAlt - a.maxAlt);
-    if (!rows.length) return [el("div", { class: "empty", html: "В этом месяце ничего не поднимается выше 25°." })];
+    if (!rows.length) {
+      return [el("div", { class: "empty", html: all
+        ? "Нет объектов с высотой выше 25° ни в один месяц."
+        : "В этом месяце ничего не поднимается выше 25°." })];
+    }
+    const headers = ["объект", "тип", "созвездие"];
+    if (all) headers.push("лучший месяц");
+    headers.push("макс. высота", "часов > 30°", "заполнение", "фильтр", "снято");
     return [el("table", {},
-      el("thead", {}, el("tr", {}, ...["объект", "тип", "созвездие", "макс. высота", "часов > 30°", "заполнение", "фильтр", "снято"].map((h) => el("th", {}, h)))),
+      el("thead", {}, el("tr", {}, ...headers.map((h) => el("th", {}, h)))),
       el("tbody", {}, ...rows.map((r) => {
         const info = shotsFor(r.o);
-        return el("tr", {},
+        const cells = [
           el("td", { html: `<b>${r.o.name}</b>` }),
           el("td", {}, r.o.type),
           el("td", {}, r.o.constellation),
+        ];
+        if (all) cells.push(el("td", {}, MONTHS[r.mon.m - 1]));
+        cells.push(
           el("td", { html: fmtAlt(r.maxAlt) }),
           el("td", { class: "hours" }, r.hours.toFixed(1)),
           el("td", { class: "hours" }, fillLabel(r.o)),
           el("td", {}, r.o.filter),
           el("td", { class: "meta" }, info ? `${info.light_frames} кадр.` : "—")
         );
+        return el("tr", {}, ...cells);
       }))
     )];
   }
