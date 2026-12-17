@@ -132,6 +132,25 @@
 
 <script src="data/catalog.js?v=202612171205" charset="utf-8"></script>
 <script src="data/shots.js?v=20261030b" charset="utf-8"></script>
-<script src="app.js?v=20261101a" charset="utf-8"></script>
+<script src="app.js?v=20261217a" charset="utf-8"></script>
+<script>
+(function () {
+  var s = document.querySelector('script[src*="app.js"]');
+  if (!s) return;
+  var m = s.src.match(/app\.js\?v=([^&]+)/);
+  if (!m) return;
+  var cur = m[1];
+  fetch("index.html", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.text() : ""; })
+    .then(function (html) {
+      var mm = html.match(/app\.js\?v=([^"']+)/);
+      if (!mm || mm[1] === cur) return;
+      var u = new URL(location.href);
+      u.searchParams.set("_v", mm[1]);
+      location.replace(u.toString());
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
