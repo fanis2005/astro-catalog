@@ -867,6 +867,21 @@
     return [el("div", { class: "grid" }, ...rows.map((r) => card(r.o, r.alt, r.az)))];
   }
 
+  function matchesQuery(o) {
+    const q = state.q.toLowerCase();
+    return (o.name + " " + (o.alias || "") + " " + o.constellation + " " + o.type + " " + o.note)
+      .toLowerCase().includes(q);
+  }
+
+  function renderSearch() {
+    const now = new Date();
+    const rows = obj.filter(matchesQuery)
+      .map((o) => { const { alt, az } = altAz(o.ra, o.dec, now); return { o, alt, az }; })
+      .sort((a, b) => b.alt - a.alt);
+    if (!rows.length) return [el("div", { class: "empty", html: "Ничего не найдено." })];
+    return [el("div", { class: "grid" }, ...rows.map((r) => card(r.o, r.alt, r.az)))];
+  }
+
   // ---------- план ночи ----------
   function nightWindow(date) {
     const base = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
@@ -1186,7 +1201,8 @@
   function render() {
     const main = $("#view");
     main.innerHTML = "";
-    const nodes = state.tab === "now" ? renderNow() : state.tab === "month" ? renderMonth() : state.tab === "plan" ? renderPlan() : renderAll();
+    const nodes = state.q ? renderSearch()
+      : state.tab === "now" ? renderNow() : state.tab === "month" ? renderMonth() : state.tab === "plan" ? renderPlan() : renderAll();
     nodes.forEach((n) => main.append(n));
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === state.tab));
   }
