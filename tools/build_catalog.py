@@ -4,6 +4,7 @@ import json
 import math
 import datetime as dt
 import os
+import re
 
 LAT, LON = 55.8, 38.2166667
 SITE = "55.8N, 38.2E (Москва/Подмосковье)"
@@ -168,6 +169,17 @@ def main():
         f.write(";\n")
     print("objects:", len(data["objects"]),
           "| JSON:", os.path.getsize(os.path.join(data_dir, "catalog.json")), "bytes")
+
+    # обновляем ?v= у data/catalog.js, чтобы браузер не держал старый каталог
+    idx = os.path.join(base, "index.html")
+    if os.path.exists(idx):
+        with open(idx, encoding="utf-8") as f:
+            html = f.read()
+        stamp = dt.datetime.now().strftime("%Y%m%d%H%M")
+        html = re.sub(r'data/catalog\.js\?v=[^"\']*', f'data/catalog.js?v={stamp}', html)
+        with open(idx, "w", encoding="utf-8") as f:
+            f.write(html)
+        print("index.html catalog.js?v=" + stamp)
 
 
 if __name__ == "__main__":
